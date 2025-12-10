@@ -1,7 +1,5 @@
 package com.astral.view;
 
-import java.awt.CardLayout;
-import java.awt.Dimension;
 import java.awt.event.ActionListener;
 
 import javax.swing.Box;
@@ -14,16 +12,17 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 
+import com.astral.model.UserModel;
 import com.astral.utilities.AppContext;
+import com.astral.utilities.NavContext;
 import com.astral.utilities.ViewUtils;
 import com.formdev.flatlaf.FlatClientProperties;
 
 public class LoginPanel extends JPanel {
-    Dimension size = new Dimension(300, 40);
     JTextField usernameEmailInputField = new JTextField();
     JPasswordField passwordInputField = new JPasswordField();
 
-    public LoginPanel(AppContext app, CardLayout cardLayout, JPanel cards) {
+    public LoginPanel(AppContext app, NavContext parentNav, NavContext authNav) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
         // Header
@@ -41,12 +40,11 @@ public class LoginPanel extends JPanel {
 
         // Login Button
         JButton loginButton = ViewUtils.createButton("Login");
-        loginButton.addActionListener(onLoginButtonClicked(app));
+        loginButton.addActionListener(onLoginButtonClicked(app, parentNav));
 
         // Register Button
-        JLabel registerButton = ViewUtils.createCallToAction(
-                "Belum punya akun? Buat Yuk!",
-                onRegisterButtonClicked(cardLayout, cards));
+        JLabel registerButton = ViewUtils
+                .createCallToAction("Belum punya akun? Buat Yuk!", onRegisterButtonClicked(authNav));
 
         add(Box.createVerticalGlue());
         add(header);
@@ -63,19 +61,21 @@ public class LoginPanel extends JPanel {
         add(Box.createVerticalGlue());
     }
 
-    private ActionListener onLoginButtonClicked(AppContext app) {
+    private ActionListener onLoginButtonClicked(AppContext app, NavContext parentNav) {
         return e -> {
             String usernameEmail = usernameEmailInputField.getText();
             String password = new String(passwordInputField.getPassword());
 
             try {
-                boolean isAuthenticated = app.userService.authenticate(usernameEmail, password);
+                UserModel loggedInUser = app.getUserService().authenticate(usernameEmail, password);
+                app.setCurrentUser(loggedInUser);
 
-                if (isAuthenticated) {
-                    JOptionPane.showMessageDialog(this, "Login berhasil!");
-                } else {
-                    JOptionPane.showMessageDialog(this, "Username atau Password salah.");
-                }
+                DashboardPanel dashboardPanel = new DashboardPanel(app);
+                parentNav.add(dashboardPanel, "dashboard");
+
+                JOptionPane.showMessageDialog(this, "Login berhasil!");
+
+                parentNav.show("dashboard");
             } catch (Exception err) {
                 JOptionPane.showMessageDialog(this, err.getMessage());
                 return;
@@ -83,7 +83,7 @@ public class LoginPanel extends JPanel {
         };
     }
 
-    private Runnable onRegisterButtonClicked(CardLayout cardLayout, JPanel cards) {
-        return () -> cardLayout.show(cards, "register");
+    private Runnable onRegisterButtonClicked(NavContext authNav) {
+        return () -> authNav.show("register");
     }
 }

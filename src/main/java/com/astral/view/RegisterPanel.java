@@ -1,7 +1,5 @@
 package com.astral.view;
 
-import java.awt.CardLayout;
-import java.awt.Dimension;
 import java.awt.event.ActionListener;
 
 import javax.swing.Box;
@@ -14,20 +12,20 @@ import javax.swing.JPasswordField;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 
-import com.astral.model.UserModel;
 import com.astral.model.Enums.UserRole;
+import com.astral.model.UserModel;
 import com.astral.utilities.AppContext;
+import com.astral.utilities.NavContext;
 import com.astral.utilities.ViewUtils;
 import com.formdev.flatlaf.FlatClientProperties;
 
 public class RegisterPanel extends JPanel {
-    Dimension size = new Dimension(300, 40);
     JTextField fullnameInputField = new JTextField();
     JTextField usernameInputField = new JTextField();
     JTextField emailInputField = new JTextField();
     JPasswordField passwordInputField = new JPasswordField();
 
-    public RegisterPanel(AppContext app, CardLayout cardLayout, JPanel cards) {
+    public RegisterPanel(AppContext app, NavContext authNav) {
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
         // Header
@@ -55,11 +53,11 @@ public class RegisterPanel extends JPanel {
 
         // Register Button
         JButton registerButton = ViewUtils.createButton("Register");
-        registerButton.addActionListener(onRegisterButtonClicked(app, cardLayout, cards));
+        registerButton.addActionListener(onRegisterButtonClicked(app, authNav));
 
         // Login Button
-        JLabel loginButton = ViewUtils.createCallToAction("Sudah punya akun? Login Yuk!",
-                onLoginButtonClicked(cardLayout, cards));
+        JLabel loginButton = ViewUtils
+                .createCallToAction("Sudah punya akun? Login Yuk!", onLoginButtonClicked(authNav));
 
         add(Box.createVerticalGlue());
         add(header);
@@ -83,9 +81,7 @@ public class RegisterPanel extends JPanel {
     }
 
     private ActionListener onRegisterButtonClicked(
-            AppContext app,
-            CardLayout cardLayout,
-            JPanel cards) {
+            AppContext app, NavContext authNav) {
         return e -> {
             UserModel userModel = new UserModel();
             userModel.setFullName(fullnameInputField.getText());
@@ -95,7 +91,7 @@ public class RegisterPanel extends JPanel {
             userModel.setRole(UserRole.USER);
 
             try {
-                app.userService.register(userModel);
+                app.getUserService().register(userModel);
             } catch (Exception err) {
                 JOptionPane.showMessageDialog(this, err.getMessage());
                 return;
@@ -103,11 +99,11 @@ public class RegisterPanel extends JPanel {
 
             JOptionPane.showMessageDialog(this, "Register berhasil, silahkan login ulang.");
 
-            cardLayout.show(cards, "login");
+            authNav.show("login");
         };
     }
 
-    private Runnable onLoginButtonClicked(CardLayout cardLayout, JPanel cards) {
-        return () -> cardLayout.show(cards, "login");
+    private Runnable onLoginButtonClicked(NavContext authNav) {
+        return () -> authNav.show("login");
     }
 }
