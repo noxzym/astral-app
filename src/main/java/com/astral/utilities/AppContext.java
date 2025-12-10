@@ -1,21 +1,17 @@
 package com.astral.utilities;
 
+import com.astral.model.UserModel;
 import com.astral.service.EventService;
 import com.astral.service.ParticipationService;
 import com.astral.service.UserService;
 
+import lombok.Data;
+
+@Data
 public class AppContext {
-    public final UserService userService;
-    public final EventService eventService;
-    public final ParticipationService participationService;
+    private final UserService userService;
+    private final EventService eventService;
+    private final ParticipationService participationService;
 
-    public AppContext(
-            UserService userService,
-            EventService eventService,
-            ParticipationService participationService) {
-
-        this.userService = userService;
-        this.eventService = eventService;
-        this.participationService = participationService;
-    }
+    private UserModel currentUser;
 }
