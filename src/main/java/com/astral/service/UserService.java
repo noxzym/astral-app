@@ -33,7 +33,7 @@ public class UserService {
         return userRepository.save(user);
     }
 
-    public boolean authenticate(String usernameEmail, String rawPassword) {
+    public UserModel authenticate(String usernameEmail, String rawPassword) {
         UserModel user = userRepository.findByUsername(usernameEmail);
 
         if (user == null) {
@@ -44,7 +44,11 @@ public class UserService {
             }
         }
 
-        return passwordEncoder.matches(rawPassword, user.getPassword());
+        if (!passwordEncoder.matches(rawPassword, user.getPassword())) {
+            throw new RuntimeException("Username atau Password salah.");
+        }
+
+        return user;
     }
 
     public UserModel updateProfile(String username, UserModel newData) {
