@@ -7,7 +7,6 @@ import com.astral_classic.model.EventModel;
 
 public interface EventService {
 
-    // CRUD Operations
     EventModel saveEvent(EventModel event);
 
     EventModel updateEvent(String id, EventModel event);

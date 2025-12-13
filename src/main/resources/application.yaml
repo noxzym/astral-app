@@ -3,10 +3,10 @@ spring:
     name: astral-classic
 
   datasource:
-    url: jdbc:mariadb://10.66.99.14:3306/spring_db
+    url: jdbc:mariadb://10.66.99.14:3306/astral_db
     username: root
     password: ""
 
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: create
